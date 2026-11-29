@@ -141,9 +141,19 @@ class HttpBehaviourTest extends TestCase
             'a client without a browser sends no origin' => [[]],
             'an origin on the allow list' => [['Origin' => 'https://bluetree.pl']],
             'a page served from the same host as the api, as in gry' => [
-                ['Origin' => 'https://gry.bluetree.pl', 'Host' => 'gry.bluetree.pl'],
+                ['Origin' => 'https://gry.bluetree.pl', 'Host' => 'gry.bluetree.pl', 'X-Fixture-Https' => '1'],
+            ],
+            'the same host over plain http, as on a development machine' => [
+                ['Origin' => 'http://localhost:8092', 'Host' => 'localhost:8092'],
             ],
         ];
+    }
+
+    public function testPlainHttpPageCannotWriteToTheHttpsApi(): void
+    {
+        $headers = ['Origin' => 'http://gry.bluetree.pl', 'Host' => 'gry.bluetree.pl', 'X-Fixture-Https' => '1'];
+
+        self::assertSame(403, $this->call('POST', '/write', $headers, '{"a":1}')['status']);
     }
 
     public function testReadFromAnotherOriginAnswersButIsNotShared(): void
