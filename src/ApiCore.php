@@ -333,7 +333,8 @@ class ApiCore
         if ($origin === null
             || $this->request->isMethodSafe()
             || BaseResponse::isAllowedOrigin($origin)
-            || \preg_replace('#^https?://#', '', $origin) === $this->request->headers->get('Host')
+            // Scheme included: an http page must not write to the https api.
+            || $origin === $this->request->getSchemeAndHttpHost()
         ) {
             return;
         }

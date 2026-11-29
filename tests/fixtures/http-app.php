@@ -87,4 +87,10 @@ final class FixtureCore extends ApiCore
     }
 }
 
+// `php -S` speaks only http; this stands in for the HTTPS=on the web
+// container's fastcgi params pass on behind the TLS-terminating ingress.
+if (isset($_SERVER['HTTP_X_FIXTURE_HTTPS'])) {
+    $_SERVER['HTTPS'] = 'on';
+}
+
 (new FixtureCore())->handleRequest();
