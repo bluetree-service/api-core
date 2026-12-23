@@ -7,7 +7,7 @@ namespace Bluetree\Api\Core\Console;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
 /**
- * Console output with the clock in front of every line.
+ * Console output with the clock in front of every line that says something.
  *
  * The long-running commands in the queue-listeners container write into the
  * container log, next to supervisord's own timestamped lines. Without this a
@@ -17,13 +17,27 @@ use Symfony\Component\Console\Output\ConsoleOutput;
  */
 class TimestampedOutput extends ConsoleOutput
 {
+    /**
+     * One line is often built from several writes (the style helpers do so),
+     * and only the first of them may carry the clock.
+     */
+    private bool $atLineStart = true;
+
     protected function doWrite(string $message, bool $newline): void
     {
-        // An empty write is a blank line for spacing; stamping it would only
-        // add noise.
-        if ($message !== '') {
-            $message = \date('Y-m-d H:i:s') . ' ' . $message;
+        $lineStart = $this->atLineStart ? '^' : '(?<=\n)';
+
+        if ($message !== '' || $newline) {
+            $this->atLineStart = $newline || \str_ends_with($message, "\n");
         }
+
+        // Lines holding only whitespace and colour codes are spacing; stamping
+        // them would only add noise.
+        $message = \preg_replace(
+            '/' . $lineStart . '(?=(?:\e\[[\d;]*m|[^\S\n])*[^\s\e])/m',
+            \date('Y-m-d H:i:s') . ' ',
+            $message
+        );
 
         parent::doWrite($message, $newline);
     }
