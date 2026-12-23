@@ -7,7 +7,7 @@ namespace Bluetree\Api\Core\Console;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
 /**
- * Console output with the clock in front of every line that says something.
+ * Console output with the clock in front of every line, save blank and indented ones.
  *
  * The long-running commands in the queue-listeners container write into the
  * container log, next to supervisord's own timestamped lines. Without this a
@@ -31,10 +31,10 @@ class TimestampedOutput extends ConsoleOutput
             $this->atLineStart = $newline || \str_ends_with($message, "\n");
         }
 
-        // Lines holding only whitespace and colour codes are spacing; stamping
-        // them would only add noise.
+        // Blank lines are spacing, and indented ones belong to a block (the
+        // [SUCCESS] box) or to the line above; stamping them only adds noise.
         $message = \preg_replace(
-            '/' . $lineStart . '(?=(?:\e\[[\d;]*m|[^\S\n])*[^\s\e])/m',
+            '/' . $lineStart . '(?=(?:\e\[[\d;]*m)*[^\s\e])/m',
             \date('Y-m-d H:i:s') . ' ',
             $message
         );

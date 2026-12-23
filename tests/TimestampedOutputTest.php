@@ -45,16 +45,17 @@ class TimestampedOutputTest extends TestCase
         self::assertSame("@[ INFO ]   one\n@two\n", $this->written());
     }
 
-    public function testBlankLinesAreNotStamped(): void
+    public function testBlankAndIndentedLinesAreNotStamped(): void
     {
         $output = $this->stampedOutput(true);
         $output->write("\n\n");
         $output->writeln('');
         $output->writeln('<bg=green>   </>');
         $output->writeln('<bg=green>  done</>');
+        $output->writeln('<bg=green>flush</>');
 
         self::assertSame(
-            "\n\n\n\e[42m   \e[49m\n@\e[42m  done\e[49m\n",
+            "\n\n\n\e[42m   \e[49m\n\e[42m  done\e[49m\n@\e[42mflush\e[49m\n",
             $this->written()
         );
     }
@@ -78,5 +79,14 @@ class TimestampedOutputTest extends TestCase
             '/^@\[ INFO \] +Clearing config cache\.\.\.\n@\[  OK  \] +config cache cleared\.\n$/',
             $this->written()
         );
+    }
+
+    public function testSuccessBlockIsNotStamped(): void
+    {
+        $style = new Style(new ArrayInput([]), $this->stampedOutput(true), new FormatterHelper());
+        $style->success('Cache clearing process completed.');
+
+        self::assertStringContainsString('[SUCCESS] Cache clearing process completed.', $this->written());
+        self::assertStringNotContainsString('@', $this->written());
     }
 }
