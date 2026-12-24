@@ -26,7 +26,7 @@ class Validate
     }
 
     /**
-     * @return string[] violation messages, empty when the input is valid
+     * @return string[] distinct violation messages, empty when the input is valid
      */
     public function check(object $input): array
     {
@@ -36,6 +36,7 @@ class Validate
             $messages[] = (string)$violation->getMessage();
         }
 
-        return $messages;
+        // Two constraints on one field often reject a value with the same words.
+        return \array_values(\array_unique($messages));
     }
 }
